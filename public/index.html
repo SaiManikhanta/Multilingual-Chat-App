@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Multilingual Chat App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- CryptoJS (required for AES encrypt/decrypt) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+</head>
+<body>
+  <!-- LANDING SCREEN -->
+  <section id="landing-screen" class="screen">
+    <div class="landing-card">
+      <div class="landing-logo-row">
+        <div class="logo-circle">M</div>
+        <div class="logo-text">
+          <span class="logo-title">MultiChat</span>
+          <span class="logo-tagline">Multilingual Messaging</span>
+        </div>
+      </div>
+
+      <h1 class="landing-title">Chat without language barriers.</h1>
+      <p class="landing-subtitle">
+        Start simple, secure conversations with anyone in the language you’re most comfortable with.
+      </p>
+
+      <button id="get-started-btn" class="primary-btn-lg">
+        Get Started
+      </button>
+    </div>
+  </section>
+
+  <!-- AUTH SCREEN (Login / Signup / Reset in same card) -->
+  <section id="auth-screen" class="screen hidden">
+    <div class="auth-card">
+      <!-- LOGIN PANEL -->
+      <div id="login-panel">
+        <h2 class="auth-title">Welcome back</h2>
+        <p class="auth-subtitle">Log in to continue chatting</p>
+
+        <label class="field-label">
+          Email
+          <input type="email" id="login-email" class="input-field" />
+        </label>
+
+        <label class="field-label">
+          Password
+          <input type="password" id="login-password" class="input-field" />
+        </label>
+
+        <button id="login-btn" class="primary-btn">Login</button>
+
+        <p class="switch-text">
+          <span id="forgot-password" class="link-text">Forgot password?</span>
+        </p>
+
+        <p class="switch-text">
+          New here?
+          <span id="go-to-signup" class="link-text">Create an account</span>
+        </p>
+      </div>
+
+      <!-- SIGNUP PANEL -->
+      <div id="signup-panel" class="hidden">
+        <h2 class="auth-title">Create your account</h2>
+        <p class="auth-subtitle">Start a new multilingual conversation</p>
+
+        <label class="field-label">
+          Name
+          <input type="text" id="signup-name" class="input-field" />
+        </label>
+
+        <label class="field-label">
+          Email
+          <input type="email" id="signup-email" class="input-field" />
+        </label>
+
+        <label class="field-label">
+          Password
+          <input type="password" id="signup-password" class="input-field" />
+        </label>
+
+        <label class="field-label">
+          Preferred language
+          <select id="signup-language" class="input-field">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="te">Telugu</option>
+            <option value="ta">Tamil</option>
+            <option value="kn">Kannada</option>
+            <option value="pa">Punjabi</option>
+          </select>
+        </label>
+
+        <button id="signup-btn" class="secondary-btn">Sign Up</button>
+
+        <p class="switch-text">
+          Already have an account?
+          <span id="go-to-login" class="link-text">Back to login</span>
+        </p>
+      </div>
+
+      <!-- RESET PASSWORD PANEL -->
+      <div id="reset-panel" class="hidden">
+        <h2 class="auth-title">Reset password</h2>
+        <p class="auth-subtitle">Enter your email to receive a reset link</p>
+
+        <label class="field-label">
+          Email
+          <input type="email" id="reset-email" class="input-field" />
+        </label>
+
+        <button id="reset-btn" class="secondary-btn">Send reset link</button>
+
+        <p class="switch-text">
+          Back to login?
+          <span id="reset-back-to-login" class="link-text">Login</span>
+        </p>
+
+        <p id="reset-message" class="auth-message"></p>
+      </div>
+
+      <p id="auth-message" class="auth-message"></p>
+    </div>
+  </section>
+
+  <!-- CHAT SECTION (WhatsApp-like layout, hidden until login) -->
+  <div id="chat-section" class="hidden">
+    <div class="chat-container">
+      <!-- LEFT PANEL: Chat list -->
+      <aside class="chat-sidebar">
+        <header class="sidebar-header">
+          <h2 class="sidebar-title">Chats</h2>
+        </header>
+
+        <!-- CURRENT USER ROW -->
+        <div id="sidebar-user" class="sidebar-user">
+          <img
+            id="sidebar-user-photo"
+            class="sidebar-user-photo"
+            src=""
+            alt=""
+          />
+          <div class="sidebar-user-info">
+            <div id="sidebar-user-name" class="sidebar-user-name">Username</div>
+            <div class="sidebar-user-status">View profile</div>
+          </div>
+        </div>
+
+        <!-- SEARCH BAR -->
+        <div class="sidebar-search">
+          <input type="text" placeholder="Search or start a chat" />
+        </div>
+
+        <!-- CHAT LIST -->
+        <ul id="chat-list-items" class="chat-list">
+          <!-- Chat list items will appear here -->
+        </ul>
+      </aside>
+
+      <!-- RIGHT PANEL: Chat window -->
+      <section class="chat-main">
+        <header class="chat-header">
+          <div class="chat-header-left">
+            <img id="chat-header-avatar"
+            class="chat-header-avatar hidden"
+            src=""
+            alt="Chat user avatar"
+            />
+            <h3 id="chat-title">Welcome to MultiChat</h3>
+          </div>
+        </header>
+
+        <div id="messages" class="messages-area">
+          <!-- Messages will appear here -->
+        </div>
+
+        <div class="message-input-area">
+
+          <!-- Media upload button -->
+          <label class="upload-btn" title="upload" style="font-size: 36px; position: relative; top: -4px;" >
+            +
+            <input type="file" id="media-input"  hidden />
+          </label>
+
+          <input
+            type="text"
+            id="message-input"
+            placeholder="Type a message"
+          />
+          <button id="send-btn" class="send-btn">Send</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- PROFILE PANEL (centered modal) -->
+  <div id="profile-panel" class="profile-panel hidden">
+    <div class="profile-card">
+      <h3 class="profile-title">My Profile</h3>
+
+      <div class="profile-photo-row">
+        <img
+          id="profile-photo-preview"
+          class="profile-photo"
+          src="https://via.placeholder.com/80?text=User"
+          alt="Profile photo"
+        />
+        <div class="profile-photo-actions">
+          <label class="field-label">
+            Profile photo
+            <input type="file" id="profile-photo-input" accept="image/*" />
+          </label>
+        </div>
+      </div>
+
+      <label class="field-label">
+        Username
+        <input type="text" id="profile-name-input" class="input-field" />
+      </label>
+
+      <label class="field-label">
+        Preferred language
+        <select id="profile-language-select" class="input-field">
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+          <option value="te">Telugu</option>
+          <option value="ta">Tamil</option>
+          <option value="kn">Kannada</option>
+          <option value="pa">Punjabi</option>
+        </select>
+      </label>
+
+      <div class="profile-actions">
+        <button id="profile-save-btn" class="primary-btn">Save</button>
+        <button id="logout-btn" class="danger-btn">Logout</button>
+        <button id="profile-close-btn" class="secondary-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GLOBAL PHOTO VIEWER (for any profile image) -->
+  <div id="photo-viewer" class="photo-viewer hidden">
+    <img
+      id="photo-viewer-img"
+      class="photo-viewer-img"
+      src=""
+      alt="Profile photo large"
+    />
+  </div>
+
+  <!-- App JS -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
